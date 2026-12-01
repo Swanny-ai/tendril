@@ -42,7 +42,10 @@ export async function linkFromEditPath(userId: string, segments: string[]) {
   const { host, rest } = split(segments);
   const include = { domain: { select: { hostname: true } } } as const;
   if (host === appHost.toLowerCase()) {
-    return rest.length === 2 && rest[0] === "l" ? db.smartLink.findFirst({ where: { userId, slug: rest[1] }, include }) : null;
+    // Links on the ViewLink domain live at /<slug> (older addresses used /l/<slug>): accept both.
+    // Only links without a custom domain: the same name can also exist on one of the creator's domains.
+    const slug = rest.length === 1 ? rest[0] : rest.length === 2 && rest[0] === "l" ? rest[1] : null;
+    return slug ? db.smartLink.findFirst({ where: { userId, slug, domainId: null }, include }) : null;
   }
   const domain = await db.domain.findFirst({ where: { userId, hostname: host }, select: { id: true } });
   if (!domain) return null;
