@@ -1,23 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Sparkles, Sun } from "lucide-react";
+import { Moon, Sparkle, Sparkles, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// The signed-in app can be glow (the default: black with green glows and glass cards), dark
-// (plain green on black) or light (white and green with soft green glows). The choice is kept in this browser and
-// applied as <html data-theme="glow|light"> while the app is open; the public site and bio pages
+// The signed-in app can be glow (the default: black with green glows and glass cards), purple
+// (the same with purple instead of green), dark (plain green on black) or light (white and green
+// with soft green glows). The choice is kept in this browser and applied as
+// <html data-theme="glow|purple|dark|light"> while the app is open; the public site and bio pages
 // keep their own look.
 
-export type AppTheme = "glow" | "dark" | "light";
+export type AppTheme = "glow" | "purple" | "dark" | "light";
 // v2: everyone moved to Glow when it became the default (the old "viewlink-theme" choice is dropped).
 const KEY = "viewlink-theme-v2";
 const EVENT = "viewlink-theme";
 
 /** Runs before the page paints (inline in the app layout), so a light page never flashes dark. */
-export const APP_THEME_SCRIPT = `try{var t=localStorage.getItem("${KEY}");document.documentElement.dataset.theme=t==="light"?"light":t==="dark"?"dark":"glow"}catch(e){document.documentElement.dataset.theme="glow"}`;
+export const APP_THEME_SCRIPT = `try{var t=localStorage.getItem("${KEY}");document.documentElement.dataset.theme=t==="light"||t==="dark"||t==="purple"?t:"glow"}catch(e){document.documentElement.dataset.theme="glow"}`;
 
-const asTheme = (v: unknown): AppTheme => (v === "light" ? "light" : v === "dark" ? "dark" : "glow");
+const asTheme = (v: unknown): AppTheme => (v === "light" || v === "dark" || v === "purple" ? v : "glow");
 
 function stored(): AppTheme {
   try {
@@ -37,8 +38,14 @@ export function setAppTheme(theme: AppTheme) {
   } catch {
     /* private mode: still switch for this visit */
   }
-  apply(theme);
-  window.dispatchEvent(new Event(EVENT));
+  const swap = () => {
+    apply(theme);
+    window.dispatchEvent(new Event(EVENT));
+  };
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (doc.startViewTransition && !calm) doc.startViewTransition(swap);
+  else swap();
 }
 
 /** Back to the default (Glow): called on the sign-in and sign-up forms, so every new sign-in starts on Glow. */
@@ -83,16 +90,17 @@ export function AppThemeScope() {
   return null;
 }
 
-/** Glow / Dark / Light switch for Settings. */
+/** Glow / Purple / Dark / Light switch for Settings. */
 export function ThemeSwitch() {
   const theme = useAppTheme();
   const options = [
     { value: "glow" as const, label: "Glow", icon: Sparkles },
+    { value: "purple" as const, label: "Purple", icon: Sparkle },
     { value: "dark" as const, label: "Dark", icon: Moon },
     { value: "light" as const, label: "Light", icon: Sun },
   ];
   return (
-    <div className="inline-flex rounded-full border bg-muted p-1" role="radiogroup" aria-label="Theme">
+    <div className="inline-flex flex-wrap rounded-3xl border bg-muted p-1" role="radiogroup" aria-label="Theme">
       {options.map((o) => (
         <button
           key={o.value}

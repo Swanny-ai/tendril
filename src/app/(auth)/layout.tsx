@@ -1,5 +1,6 @@
 import { Logo } from "@/components/brand/logo";
 import { Toaster } from "@/components/ui/sonner";
+import { HolidayMagic } from "@/components/holiday-magic";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <Logo className="mb-8" />
       <div className="w-full max-w-sm rounded-2xl border bg-card p-6 shadow-sm sm:p-8">{children}</div>
       <Toaster position="bottom-center" />
+      <HolidayMagic />
     </main>
   );
 }

@@ -154,18 +154,87 @@ html[data-theme="glow"] {
   --sidebar-border: rgba(255, 255, 255, 0.08);
 }
 html[data-theme="glow"] body {
-  background-color: #050706;
+  background-color: #030504;
   background-image:
-    radial-gradient(60% 55% at 92% -12%, rgba(73, 242, 100, 0.34), rgba(73, 242, 100, 0.1) 50%, transparent 78%),
-    radial-gradient(50% 45% at -8% 108%, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.06) 55%, transparent 78%),
-    radial-gradient(35% 30% at 50% 50%, rgba(73, 242, 100, 0.03), transparent 70%);
+    radial-gradient(55% 50% at 95% -10%, rgba(73, 242, 100, 0.3), rgba(73, 242, 100, 0.08) 50%, transparent 78%),
+    radial-gradient(70% 45% at 30% 110%, rgba(34, 197, 94, 0.32), rgba(34, 197, 94, 0.07) 55%, transparent 80%);
   background-attachment: fixed;
 }
-html[data-theme="glow"] [data-slot="card"] {
-  background-color: rgba(255, 255, 255, 0.035);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 50px -30px rgba(0, 0, 0, 0.8);
+/* Soft green glows drifting into black behind the page (fixed), so the glass cards have light to frost. */
+html[data-theme="glow"] body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 72% 18%, rgba(73, 242, 100, 0.28), transparent 70%),
+    radial-gradient(35% 30% at 22% 42%, rgba(34, 197, 94, 0.18), transparent 70%),
+    radial-gradient(45% 35% at 58% 88%, rgba(73, 242, 100, 0.2), transparent 72%);
+  filter: blur(40px);
+}
+/* Purple Glow: the same look as Glow, with purple in place of green (buttons, highlights, charts, glows). */
+html[data-theme="purple"] {
+  color-scheme: dark;
+  --logo: #a855f7;
+  --plum: #a855f7;
+  --sage: #a855f7;
+  --sage-text: #c39bff;
+  --paper: #060409;
+  --background: #060409;
+  --card: #0e0a14;
+  --popover: #120c1a;
+  --primary: #a855f7;
+  --primary-foreground: #ffffff;
+  --secondary: #181022;
+  --muted: #130d1b;
+  --muted-foreground: #a49bb0;
+  --accent: #1f1430;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #a855f7;
+  --chart-1: #a855f7;
+  --chart-3: #f472b6;
+  --sidebar: rgba(10, 7, 14, 0.72);
+  --sidebar-primary: #a855f7;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(168, 85, 247, 0.16);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #a855f7;
+}
+html[data-theme="purple"] body {
+  background-color: #040306;
+  background-image:
+    radial-gradient(55% 50% at 95% -10%, rgba(168, 85, 247, 0.32), rgba(168, 85, 247, 0.08) 50%, transparent 78%),
+    radial-gradient(70% 45% at 30% 110%, rgba(139, 92, 246, 0.32), rgba(139, 92, 246, 0.07) 55%, transparent 80%);
+  background-attachment: fixed;
+}
+html[data-theme="purple"] body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 72% 18%, rgba(168, 85, 247, 0.3), transparent 70%),
+    radial-gradient(35% 30% at 22% 42%, rgba(139, 92, 246, 0.2), transparent 70%),
+    radial-gradient(45% 35% at 58% 88%, rgba(192, 132, 252, 0.2), transparent 72%);
+  filter: blur(40px);
+}
+
+/* Frosted glass: see-through, strong blur, a soft white edge and a light highlight along the top. */
+html[data-theme="glow"] [data-slot="card"],
+html[data-theme="purple"] [data-slot="card"] {
+  background-color: transparent;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0.04));
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  --tw-ring-color: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 30px 60px -30px rgba(0, 0, 0, 0.85);
 }
 
 html[data-theme="light"] {
@@ -289,4 +358,23 @@ html[data-theme="light"] [data-slot="card"] {
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Switching theme (Settings → Appearance): a soft cross-fade instead of a hard cut. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Christmas (components/holiday-magic.tsx): twinkling lights and the Santa hat on the logo. */
+@keyframes vl-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.vl-bulb { animation: vl-twinkle 2.6s ease-in-out infinite; }
+.vl-hat { display: none; }
+html[data-holiday="on"] .vl-hat { display: inline; }
+@media (prefers-reduced-motion: reduce) {
+  .vl-bulb { animation: none; }
 }

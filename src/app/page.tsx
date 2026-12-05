@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { HolidayMagic } from "@/components/holiday-magic";
 import { SiteFooter } from "@/components/legal/legal-page";
 import { LiveDemo } from "@/components/marketing/live-demo";
 import { LoopVideo } from "@/components/marketing/loop-video";
@@ -142,6 +143,7 @@ export default function LandingPage() {
         </div>
       </header>
 
+      <HolidayMagic />
       <main className="flex-1">
         {/* Hero */}
         <section className="relative -mt-16 overflow-hidden pt-16">

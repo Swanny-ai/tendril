@@ -4,7 +4,7 @@ import { Activity, BarChart3, Eye, Globe2, Link2, Lock, Target, TrendingDown, Tr
 import { CountryFlag } from "@/components/country-flag";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { countryName, getGlobalStats, getLiveStats, getSources, getTrafficPatterns } from "@/lib/analytics/global";
+import { countryName, getGlobalStats, getLiveStats, getSources } from "@/lib/analytics/global";
 import { isValidTimeZone, resolveRange, TIMEZONE_OPTIONS } from "@/lib/analytics/ranges";
 import { PLAN_LIMITS } from "@/lib/plan-rules";
 import { getPlan } from "@/lib/plans";
@@ -16,7 +16,6 @@ import { DashboardToolbar } from "./dashboard-toolbar";
 import { LiveNumber } from "./live-number";
 import { LivePanels } from "./live-panels";
 import { PerformanceChart } from "./performance-chart";
-import { TrafficCards } from "./traffic-cards";
 import { WelcomeCelebration } from "./welcome-celebration";
 import { WorldMap } from "./world-map";
 import { attributeReferral } from "@/lib/affiliate";
@@ -69,13 +68,7 @@ export default async function GlobalDashboardPage(props: PageProps<"/dashboard">
   const range = resolveRange({ range: q.range, from: q.from, to: q.to }, tz, now, limits.analyticsDays);
   const owner = { userId };
   const sources = await getSources(userId);
-  // When people come (by weekday and hour) needs a few weeks of data, whatever range is picked.
-  const patternDays = Math.min(90, limits.analyticsDays);
-  const [stats, live, patterns] = await Promise.all([
-    getGlobalStats(owner, sources, range, tz, limits.breakdowns),
-    getLiveStats(owner, sources, limits.breakdowns),
-    getTrafficPatterns(userId, tz, patternDays, now),
-  ]);
+  const [stats, live] = await Promise.all([getGlobalStats(owner, sources, range, tz, limits.breakdowns), getLiveStats(owner, sources, limits.breakdowns)]);
   const { totals } = stats;
   const tzLabel = TIMEZONE_OPTIONS.find((o) => o.tz === tz)?.label ?? tz;
   const countries = stats.countries?.filter((c) => c.code !== "??") ?? [];
@@ -267,7 +260,6 @@ export default async function GlobalDashboardPage(props: PageProps<"/dashboard">
             </Card>
         }
       />
-      <TrafficCards patterns={patterns} period={`last ${patterns.days} days, ${tzLabel}`} tzLabel={tzLabel} />
 
       {/* Ranges that end now keep updating in the background; past ranges can't change. */}
       <AutoRefresh enabled={range.to.getTime() > now.getTime() - 120_000} />

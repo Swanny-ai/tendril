@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { APP_THEME_SCRIPT, AppThemeScope } from "@/components/app-theme";
 import { Toaster } from "@/components/ui/sonner";
+import { HolidayMagic } from "@/components/holiday-magic";
 import { requireUserId } from "@/lib/session";
 
 export const instant = false;
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <AppThemeScope />
       {children}
       <Toaster position="bottom-center" />
+      <HolidayMagic sidebar />
     </>
   );
 }

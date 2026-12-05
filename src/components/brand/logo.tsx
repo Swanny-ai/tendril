@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils";
  */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="95 95 1760 1760" aria-hidden className={cn("size-7 shrink-0", className)}>
-      <rect x="95" y="95" width="1760" height="1760" rx="380" fill="#49f264" />
+    <svg viewBox="95 95 1760 1760" aria-hidden overflow="visible" className={cn("size-7 shrink-0", className)}>
+      {/* --logo: the theme's brand colour (green by default, purple in the Purple theme). */}
+      <rect x="95" y="95" width="1760" height="1760" rx="380" style={{ fill: "var(--logo, #49f264)", transition: "fill .5s ease" }} />
       <path
         d="M343 830 L627 1290 L925 712 C995 610 1095 588 1220 588 L1300 588 C1460 588 1578 720 1578 890 C1578 1075 1420 1160 1190 1205 L1470 1472"
         fill="none"
@@ -20,6 +21,12 @@ export function LogoMark({ className }: { className?: string }) {
         strokeLinejoin="round"
       />
       <path d="M1150 830 L1150 1015 L1318 922 Z" fill="#0a0a0a" stroke="#0a0a0a" strokeWidth="44" strokeLinejoin="round" />
+      {/* Christmas: a Santa hat on the top-left corner of the tile (shown by <html data-holiday="on">). */}
+      <g className="vl-hat" transform="rotate(-22 520 330)">
+        <path d="M150 420 C 260 120 520 -40 820 -60 C 760 60 700 200 690 400 Z" fill="#e5383b" />
+        <rect x="110" y="360" width="660" height="150" rx="75" fill="#ffffff" />
+        <circle cx="830" cy="-70" r="95" fill="#ffffff" />
+      </g>
     </svg>
   );
 }
@@ -33,7 +40,7 @@ export function Logo({ href = "/", className }: { href?: string; className?: str
       {split ? (
         <span>
           {split[1]}
-          <span className="text-[#49f264]">{split[2]}</span>
+          <span className="text-[var(--logo,#49f264)] transition-colors duration-500">{split[2]}</span>
         </span>
       ) : (
         <span>{brand.name}</span>
