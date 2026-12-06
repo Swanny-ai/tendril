@@ -11,7 +11,7 @@ export function VerifyBanner({ email }: { email: string }) {
   const [pending, start] = useTransition();
   if (hidden) return null;
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 border-b bg-[var(--persimmon)]/10 px-4 py-2.5 text-sm md:px-8">
+    <div role="status" className="vl-under-lights flex flex-wrap items-center gap-3 border-b bg-[var(--persimmon)]/10 px-4 py-2.5 text-sm md:px-8">
       <MailWarning className="size-4 shrink-0 text-[var(--persimmon-text)]" aria-hidden />
       <p className="flex-1">
         Please confirm your email (<span className="font-medium">{email}</span>) so you can always recover your account.

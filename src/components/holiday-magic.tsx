@@ -73,7 +73,7 @@ export function HolidayMagic({
       {active ? (
         <>
           <Snowfall />
-          <Lights />
+          <Lights sidebar={sidebar} />
           <SnowScene sidebar={sidebar} />
         </>
       ) : null}
@@ -140,48 +140,73 @@ function Snowfall() {
       };
     };
     const flakes: Flake[] = [
-      ...Array.from({ length: Math.round(Math.min(90, area * 0.9)) }, () => make(0)),
-      ...Array.from({ length: Math.round(Math.min(50, area * 0.45)) }, () => make(1)),
-      ...Array.from({ length: Math.round(Math.min(14, area * 0.12)) }, () => make(2)),
+      ...Array.from({ length: Math.round(Math.min(60, area * 0.6)) }, () => make(0)),
+      ...Array.from({ length: Math.round(Math.min(32, area * 0.3)) }, () => make(1)),
+      ...Array.from({ length: Math.round(Math.min(9, area * 0.08)) }, () => make(2)),
     ];
 
-    const soft = (f: Flake) => {
-      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.8);
-      g.addColorStop(0, `rgba(255,255,255,${f.o})`);
-      g.addColorStop(0.5, `rgba(255,255,255,${f.o * 0.6})`);
+    // Each flake look is drawn once onto a small sprite; every frame just stamps the sprites
+    // (gradients and glow shadows are far too costly to redraw for every flake, every frame).
+    const SPRITE = 64;
+    const sprite = (draw: (c: CanvasRenderingContext2D) => void) => {
+      const s = document.createElement("canvas");
+      s.width = s.height = SPRITE;
+      const c = s.getContext("2d");
+      if (c) draw(c);
+      return s;
+    };
+    const softSprite = sprite((c) => {
+      const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.5, "rgba(255,255,255,0.6)");
       g.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r * 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      c.fillStyle = g;
+      c.fillRect(0, 0, SPRITE, SPRITE);
+    });
+    const crystalSprite = sprite((c) => {
+      const len = 22;
+      c.translate(32, 32);
+      c.strokeStyle = "rgba(255,255,255,1)";
+      c.lineWidth = 2.6;
+      c.lineCap = "round";
+      c.shadowColor = "rgba(255,255,255,0.8)";
+      c.shadowBlur = 8;
+      for (let i = 0; i < 6; i++) {
+        c.rotate(Math.PI / 3);
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(0, -len);
+        c.moveTo(0, -len * 0.55);
+        c.lineTo(-len * 0.28, -len * 0.78);
+        c.moveTo(0, -len * 0.55);
+        c.lineTo(len * 0.28, -len * 0.78);
+        c.stroke();
+      }
+    });
+    const soft = (f: Flake) => {
+      const size = f.r * 3.6;
+      ctx.globalAlpha = f.o;
+      ctx.drawImage(softSprite, f.x - size / 2, f.y - size / 2, size, size);
     };
     const crystal = (f: Flake) => {
-      const len = f.r * 2.4;
+      const size = f.r * 6.4;
+      ctx.globalAlpha = f.o;
       ctx.save();
       ctx.translate(f.x, f.y);
       ctx.rotate(f.rot);
-      ctx.strokeStyle = `rgba(255,255,255,${f.o})`;
-      ctx.lineWidth = 1.1;
-      ctx.lineCap = "round";
-      ctx.shadowColor = "rgba(255,255,255,0.8)";
-      ctx.shadowBlur = 6;
-      for (let i = 0; i < 6; i++) {
-        ctx.rotate(Math.PI / 3);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -len);
-        ctx.moveTo(0, -len * 0.55);
-        ctx.lineTo(-len * 0.28, -len * 0.78);
-        ctx.moveTo(0, -len * 0.55);
-        ctx.lineTo(len * 0.28, -len * 0.78);
-        ctx.stroke();
-      }
+      ctx.drawImage(crystalSprite, -size / 2, -size / 2, size, size);
       ctx.restore();
     };
 
     let raf = 0;
     let last = performance.now();
+    // About 30 frames a second: smooth for gently falling snow, half the work of 60.
+    const FRAME_MS = 1000 / 30;
     const tick = (now: number) => {
+      if (now - last < FRAME_MS - 2) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(50, now - last) / 16.7;
       last = now;
       ctx.clearRect(0, 0, w, h);
@@ -197,6 +222,7 @@ function Snowfall() {
         if (f.crystal) crystal(f);
         else soft(f);
       }
+      ctx.globalAlpha = 1;
       raf = requestAnimationFrame(tick);
     };
     const vis = () => {
@@ -225,7 +251,7 @@ const PER_SWAG = 4;
 const SAG = 22; // px the wire hangs down in the middle of each swag
 
 /** Strings of glass bulbs hanging in swags across the top edge. */
-function Lights() {
+function Lights({ sidebar }: { sidebar: boolean }) {
   const bulbs: { left: number; top: number; tilt: number; color: string; delay: number }[] = [];
   for (let s = 0; s < SWAGS; s++) {
     for (let k = 1; k <= PER_SWAG; k++) {
@@ -248,7 +274,7 @@ function Lights() {
   }).join(" ");
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[41] h-12">
+    <div aria-hidden className={cn("pointer-events-none fixed inset-x-0 top-0 z-[41] h-12", sidebar && "md:left-60")}>
       <svg className="absolute inset-0 size-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 48">
         <path d={wire} fill="none" stroke="rgba(30,40,32,.95)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
         <path d={wire} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
@@ -283,7 +309,7 @@ function Lights() {
 function SnowScene({ sidebar }: { sidebar: boolean }) {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-[41]">
-      <svg className="absolute inset-x-0 bottom-0 h-7 w-full sm:h-9" preserveAspectRatio="none" viewBox="0 0 100 20">
+      <svg className="absolute inset-x-0 bottom-0 h-4 w-full sm:h-5" preserveAspectRatio="none" viewBox="0 0 100 20">
         <defs>
           <linearGradient id="vl-snow-back" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#e6f0ff" stopOpacity=".55" />
@@ -297,8 +323,8 @@ function SnowScene({ sidebar }: { sidebar: boolean }) {
         <path d="M0 20 V9 Q 6 4 12 8 T 24 7 T 36 9 T 50 6 T 64 9 T 78 7 T 90 9 T 100 7 V20 Z" fill="url(#vl-snow-back)" />
         <path d="M0 20 V13 Q 5 9 10 12 T 22 11 T 34 13 T 46 10 T 58 13 T 70 11 T 82 13 T 94 11 T 100 12 V20 Z" fill="url(#vl-snow-front)" />
       </svg>
-      <ChristmasTree className={cn("absolute -bottom-1.5 left-3 h-32 w-auto sm:-bottom-2.5 sm:h-44", sidebar ? "md:left-[16.5rem]" : "sm:left-8")} />
-      <Snowman className="absolute right-[17rem] bottom-2 hidden h-28 w-auto sm:bottom-3 sm:block sm:h-32" />
+      <ChristmasTree className={cn("absolute -bottom-1 left-3 h-32 w-auto sm:-bottom-1.5 sm:h-44", sidebar ? "md:left-[16.5rem]" : "sm:left-8")} />
+      <Snowman className="absolute right-[17rem] bottom-0.5 hidden h-28 w-auto sm:bottom-1 sm:block sm:h-32" />
     </div>
   );
 }
@@ -379,13 +405,6 @@ function ChristmasTree({ className }: { className?: string }) {
           <stop offset="0" stopColor="#000000" stopOpacity=".45" />
           <stop offset="1" stopColor="#000000" stopOpacity="0" />
         </radialGradient>
-        <filter id="vl-soft-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.6" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
       </defs>
 
       {/* shadow on the snow */}
@@ -405,7 +424,7 @@ function ChristmasTree({ className }: { className?: string }) {
       ))}
 
       {/* garland of fairy lights */}
-      <g filter="url(#vl-soft-glow)">
+      <g>
         {lights.map((l, i) => (
           <circle key={i} cx={l.x} cy={l.y} r="1.35" fill={l.c} className="vl-bulb" style={{ animationDelay: `${l.d}s` }} />
         ))}

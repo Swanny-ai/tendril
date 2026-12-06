@@ -20,7 +20,7 @@ export function TrialBanner({ onTrial, daysLeft, expired }: TrialState) {
   return (
     <div
       role="status"
-      className={`flex flex-wrap items-center gap-3 border-b px-4 py-2.5 text-sm md:px-8 ${urgent ? "bg-[var(--persimmon)]/10" : "bg-primary/10"}`}
+      className={`vl-under-lights flex flex-wrap items-center gap-3 border-b px-4 py-2.5 text-sm md:px-8 ${urgent ? "bg-[var(--persimmon)]/10" : "bg-primary/10"}`}
     >
       {urgent ? <Zap className="size-4 shrink-0 text-[var(--persimmon-text)]" aria-hidden /> : <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />}
       <p className="flex-1">{text}</p>
