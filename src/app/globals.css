@@ -223,9 +223,63 @@ html[data-theme="purple"] body::before {
   filter: blur(40px);
 }
 
+/* Custom: the Glow look in a colour the person picks (--brand / --brand-fg set on <html> by
+   components/app-theme.tsx). Every shade is mixed from that one colour. */
+html[data-theme="custom"] {
+  color-scheme: dark;
+  --brand: #3b82f6;
+  --brand-fg: #ffffff;
+  --logo: var(--brand);
+  --plum: var(--brand);
+  --sage: var(--brand);
+  --sage-text: color-mix(in oklab, var(--brand) 65%, white);
+  --paper: color-mix(in oklab, var(--brand) 3%, #040404);
+  --background: color-mix(in oklab, var(--brand) 3%, #040404);
+  --card: color-mix(in oklab, var(--brand) 6%, #0b0b0b);
+  --popover: color-mix(in oklab, var(--brand) 7%, #0e0e0e);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-fg);
+  --secondary: color-mix(in oklab, var(--brand) 9%, #121212);
+  --muted: color-mix(in oklab, var(--brand) 7%, #0f0f0f);
+  --muted-foreground: color-mix(in oklab, var(--brand) 12%, #a3a3a3);
+  --accent: color-mix(in oklab, var(--brand) 14%, #121212);
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: var(--brand);
+  --chart-1: var(--brand);
+  --chart-3: color-mix(in oklab, var(--brand) 45%, #f472b6);
+  --sidebar: color-mix(in oklab, color-mix(in oklab, var(--brand) 5%, #070707) 72%, transparent);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-fg);
+  --sidebar-accent: color-mix(in oklab, var(--brand) 16%, transparent);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: var(--brand);
+}
+html[data-theme="custom"] body {
+  background-color: color-mix(in oklab, var(--brand) 2%, #030303);
+  background-image:
+    radial-gradient(55% 50% at 95% -10%, color-mix(in oklab, var(--brand) 32%, transparent), color-mix(in oklab, var(--brand) 8%, transparent) 50%, transparent 78%),
+    radial-gradient(70% 45% at 30% 110%, color-mix(in oklab, var(--brand) 30%, transparent), color-mix(in oklab, var(--brand) 7%, transparent) 55%, transparent 80%);
+  background-attachment: fixed;
+}
+html[data-theme="custom"] body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 72% 18%, color-mix(in oklab, var(--brand) 30%, transparent), transparent 70%),
+    radial-gradient(35% 30% at 22% 42%, color-mix(in oklab, var(--brand) 20%, transparent), transparent 70%),
+    radial-gradient(45% 35% at 58% 88%, color-mix(in oklab, var(--brand) 20%, transparent), transparent 72%);
+  filter: blur(40px);
+}
+
 /* Frosted glass: see-through, strong blur, a soft white edge and a light highlight along the top. */
 html[data-theme="glow"] [data-slot="card"],
-html[data-theme="purple"] [data-slot="card"] {
+html[data-theme="purple"] [data-slot="card"],
+html[data-theme="custom"] [data-slot="card"] {
   background-color: transparent;
   background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0.04));
   -webkit-backdrop-filter: blur(28px) saturate(150%);
