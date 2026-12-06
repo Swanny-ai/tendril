@@ -30,9 +30,12 @@ export async function generateMetadata(props: PageProps<"/[username]">): Promise
   const title = page.seoTitle || page.displayName || `@${page.username}`;
   const description = page.seoDescription || page.bio || undefined;
   const url = `${appUrl}/${page.username}`;
+  // Google shows this title in results: the creator's own SEO title, else "Name (@username)".
+  const handle = `@${page.username}`;
+  const searchTitle =
+    page.seoTitle || (page.displayName && page.displayName.trim().toLowerCase() !== page.username ? `${page.displayName.trim()} (${handle})` : handle);
   return {
-    // The tab shows only the brand; link previews (Open Graph) keep the page's own title.
-    title: { absolute: brand.name },
+    title: { absolute: `${searchTitle} · ${brand.name}` },
     description,
     alternates: { canonical: url },
     openGraph: { title, description, type: "profile" },
