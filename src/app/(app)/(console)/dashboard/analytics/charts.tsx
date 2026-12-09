@@ -9,17 +9,21 @@ import { cn } from "@/lib/utils";
 const config = {
   views: { label: "Views", color: "var(--chart-1)" },
   clicks: { label: "Clicks", color: "var(--chart-2)" },
+  reached: { label: "Reached", color: "var(--chart-3)" },
 } satisfies ChartConfig;
 
 const shortDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-export function ViewsClicksChart({ data, labels }: { data: { day: string; views: number; clicks: number }[]; labels?: { views: string; clicks: string } }) {
-  const chartConfig = labels ? { views: { ...config.views, label: labels.views }, clicks: { ...config.clicks, label: labels.clicks } } : config;
+/** Views and clicks per day, plus Reached (people sent on to a destination) when the data has it. */
+export function ViewsClicksChart({ data, labels }: { data: { day: string; views: number; clicks: number; reached?: number }[]; labels?: { views: string; clicks: string } }) {
+  const chartConfig = labels ? { ...config, views: { ...config.views, label: labels.views }, clicks: { ...config.clicks, label: labels.clicks } } : config;
+  const withReached = data.some((d) => d.reached !== undefined);
+  const keys = withReached ? (["views", "clicks", "reached"] as const) : (["views", "clicks"] as const);
   return (
     <ChartContainer config={chartConfig} className="aspect-auto h-72 w-full">
       <AreaChart data={data} margin={{ left: 0, right: 8, top: 8 }}>
         <defs>
-          {(["views", "clicks"] as const).map((k) => (
+          {keys.map((k) => (
             <linearGradient key={k} id={`fill-${k}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor={`var(--color-${k})`} stopOpacity={0.35} />
               <stop offset="95%" stopColor={`var(--color-${k})`} stopOpacity={0.02} />
@@ -33,6 +37,7 @@ export function ViewsClicksChart({ data, labels }: { data: { day: string; views:
         <ChartLegend content={<ChartLegendContent />} />
         <Area dataKey="views" type="monotone" stroke="var(--color-views)" fill="url(#fill-views)" strokeWidth={2} />
         <Area dataKey="clicks" type="monotone" stroke="var(--color-clicks)" fill="url(#fill-clicks)" strokeWidth={2} />
+        {withReached ? <Area dataKey="reached" type="monotone" stroke="var(--color-reached)" fill="url(#fill-reached)" strokeWidth={2} /> : null}
       </AreaChart>
     </ChartContainer>
   );

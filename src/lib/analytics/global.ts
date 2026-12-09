@@ -249,7 +249,10 @@ export async function getLiveStats(owner: { userId: string }, sources: Source[],
   };
 }
 
-export type Overview = Omit<Analytics, "topLinks"> & { top: (Source & { views: number; clicks: number; ctr: number; reached: number })[] };
+export type Overview = Omit<Analytics, "topLinks" | "series"> & {
+  /** reached: people sent on to a destination that day (each counted once). */
+  series: { day: string; views: number; clicks: number; reached: number }[];
+  top: (Source & { views: number; clicks: number; ctr: number; reached: number })[] };
 
 /** The analytics page's "All" view: every bio page and smart link combined, by UTC day. */
 export async function getOverview(userId: string, sources: Source[], range: number | DayWindow, plan: PlanName): Promise<Overview> {
@@ -277,7 +280,7 @@ export async function getOverview(userId: string, sources: Source[], range: numb
     totalsBetween(from, to),
     totalsBetween(prevFrom, from),
     db.$queryRaw<{ day: string; n: bigint }[]>`WITH v AS (${rows}) SELECT ${day} AS day, COUNT(*)::bigint AS n FROM v GROUP BY 1`,
-    db.$queryRaw<{ day: string; n: bigint }[]>`WITH c AS (${clicks}) SELECT ${day} AS day, COUNT(*)::bigint AS n FROM c GROUP BY 1`,
+    db.$queryRaw<{ day: string; n: bigint; reached: bigint }[]>`WITH c AS (${clicks}) SELECT ${day} AS day, COUNT(*)::bigint AS n, COUNT(DISTINCT vh)::bigint AS reached FROM c GROUP BY 1`,
     db.$queryRaw<{ src: string; n: bigint }[]>`WITH v AS (${rows}) SELECT src, COUNT(*)::bigint AS n FROM v GROUP BY src`,
     db.$queryRaw<{ src: string; n: bigint }[]>`WITH c AS (${clicks}) SELECT src, COUNT(*)::bigint AS n FROM c GROUP BY src`,
     db.$queryRaw<{ src: string; n: bigint }[]>`
@@ -289,9 +292,10 @@ export async function getOverview(userId: string, sources: Source[], range: numb
   const key = (d: Date | string) => (typeof d === "string" ? d : new Date(d).toISOString().slice(0, 10));
   const vMap = new Map(viewDays.map((r) => [key(r.day), n(r.n)]));
   const cMap = new Map(clickDays.map((r) => [key(r.day), n(r.n)]));
+  const rMap = new Map(clickDays.map((r) => [key(r.day), n(r.reached)]));
   const series = Array.from({ length: days }, (_, i) => {
     const d = key(new Date(from.getTime() + i * 86_400_000));
-    return { day: d, views: vMap.get(d) ?? 0, clicks: cMap.get(d) ?? 0 };
+    return { day: d, views: vMap.get(d) ?? 0, clicks: cMap.get(d) ?? 0, reached: rMap.get(d) ?? 0 };
   });
 
   const srcViews = new Map(viewsBySource.map((r) => [r.src, n(r.n)]));

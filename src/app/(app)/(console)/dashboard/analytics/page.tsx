@@ -151,8 +151,10 @@ async function AllReport({
 
       <Card>
         <CardHeader>
-          <CardTitle>Views and clicks</CardTitle>
-          <CardDescription>{periodText(data.series)} · Clicks are link clicks on your bio pages plus deep-link visitors sent to the destination.</CardDescription>
+          <CardTitle>Views, clicks and reached</CardTitle>
+          <CardDescription>
+            {periodText(data.series)} · Clicks are link clicks on your bio pages plus deep-link visitors sent to the destination. Reached is the people who landed on your destination.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <ViewsClicksChart data={data.series} />
