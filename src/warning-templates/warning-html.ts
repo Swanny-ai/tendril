@@ -47,7 +47,7 @@ export const WARNING_CSS = `.w-root{display:flex;min-height:100%;width:100%;flex
 .w-act{margin-top:1.75rem;display:flex;width:100%;flex-direction:column;align-items:center;gap:.75rem}.w-act.c{margin-top:0}
 .w-btn{display:flex;min-height:3rem;width:100%;max-width:20rem;align-items:center;justify-content:center;padding:.75rem 1.5rem;font-size:15px;line-height:1.4;font-weight:600;text-align:center;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:transform .15s,filter .15s;cursor:pointer}.w-btn.full{max-width:none}.w-btn.c{padding:1rem 2rem;font-size:1rem;font-weight:500}.w-btn.up{text-transform:uppercase}.w-btn:hover{filter:brightness(.95)}.w-btn:active{transform:scale(.98)}
 .w-leave{padding:.5rem 1rem;font-size:.875rem;font-weight:500;text-decoration:none;text-underline-offset:4px;cursor:pointer}.w-leave:hover{text-decoration:underline}
-.w-badge{margin-top:2.5rem;font-size:.75rem;line-height:1rem}
+.w-badge{margin-top:2.5rem;font-size:.75rem;line-height:1rem}.w-badge a{color:inherit;text-decoration:none;text-underline-offset:4px}.w-badge a:hover{text-decoration:underline}
 @keyframes w-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}`;
 
 function icon(t: WarningTemplate, size = 28) {
@@ -106,7 +106,11 @@ export function warningHtml(p: WarningScreenProps): string {
       `<span class="w-ic w-i14 w-mb6" style="background:${esc(t.iconBg)}">${icon(t)}</span>${body}</div>`;
   }
 
-  const badge = p.showBadge ? `<p class="w-badge" style="color:${esc(t.muted)}">Made with ${esc(brand.name)}</p>` : "";
+  // Full address, not "/": this page is also served on creators' custom domains.
+  const madeWith = `Made with ${esc(brand.name)}`;
+  const badge = p.showBadge
+    ? `<p class="w-badge" style="color:${esc(t.muted)}">${p.preview ? madeWith : `<a href="https://${brand.domain}" target="_blank" rel="noopener">${madeWith}</a>`}</p>`
+    : "";
   const lang = p.lang ? ` lang="${esc(p.lang)}"` : "";
   return `<div${lang} class="w-root${c}" style="background:${esc(t.pageBg)};color:${esc(t.text)};font-family:${esc(FONT[t.font])}">${content}${badge}</div>`;
 }
