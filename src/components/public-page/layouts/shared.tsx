@@ -163,7 +163,7 @@ export function Badge({ show, preview, color }: { show: boolean; preview: boolea
   if (!show) return null;
   return (
     <a href={preview ? undefined : "/?ref=badge"} className="mt-10 inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium" style={{ color, border: `1px solid ${color}55` }}>
-      Made with {brand.name}
+      Made with {brand.name}.me
     </a>
   );
 }

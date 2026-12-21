@@ -69,7 +69,7 @@ describe("warning colors", () => {
 
   it("links the Made with badge to the main site, except in the preview", () => {
     const props = { template: getWarningTemplate("clear-blue"), title: "T", message: "M", button: "B", leave: "L", continueHref: "/c", leaveHref: "/l" };
-    const link = '<a href="https://viewlink.me" target="_blank" rel="noopener">Made with ViewLink</a>';
+    const link = '<a href="https://viewlink.me" target="_blank" rel="noopener">Made with ViewLink.me</a>';
     expect(warningHtml({ ...props, showBadge: true })).toContain(link);
     expect(warningHtml({ ...props, showBadge: true, preview: true })).not.toContain("<a ");
     expect(warningHtml({ ...props, showBadge: false })).not.toContain("Made with");

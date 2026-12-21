@@ -218,7 +218,7 @@ function ClassicPage({ page, preview }: { page: RenderPage; preview: boolean }) 
             className="mt-12 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
             style={{ color: t.muted, border: `1px solid ${t.muted}55` }}
           >
-            Made with {brand.name}
+            Made with {brand.name}.me
           </a>
         ) : null}
       </div>

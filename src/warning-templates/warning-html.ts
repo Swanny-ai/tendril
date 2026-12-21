@@ -107,7 +107,7 @@ export function warningHtml(p: WarningScreenProps): string {
   }
 
   // Full address, not "/": this page is also served on creators' custom domains.
-  const madeWith = `Made with ${esc(brand.name)}`;
+  const madeWith = `Made with ${esc(brand.name)}.me`;
   const badge = p.showBadge
     ? `<p class="w-badge" style="color:${esc(t.muted)}">${p.preview ? madeWith : `<a href="https://${brand.domain}" target="_blank" rel="noopener">${madeWith}</a>`}</p>`
     : "";

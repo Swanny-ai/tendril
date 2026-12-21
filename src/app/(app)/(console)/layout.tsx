@@ -17,6 +17,7 @@ import { userUnreadCount } from "@/lib/support";
 import { canSendEmail } from "@/lib/mailer";
 import { announcementsFor } from "@/lib/announcements";
 import { AnnouncementPopup } from "./dashboard/announcement-popup";
+import { SectionTour } from "./dashboard/section-tour";
 
 // Shared by /dashboard/... and the editing screens at /edit/..., so moving between them keeps
 // one sidebar and header (two copies of this layout would briefly render both).
@@ -28,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const viewing = (await requireRealUserId()) !== userId;
   const [plan, user, admin, sub, supportUnread, links, announcements] = await Promise.all([
     getPlan(userId),
-    db.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, emailVerified: true, name: true } }),
+    db.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, emailVerified: true, name: true, createdAt: true } }),
     viewing ? true : isAdmin(userId),
     db.subscription.findUnique({ where: { userId }, select: { status: true, currentPeriodEnd: true } }),
     userUnreadCount(userId),
@@ -76,6 +77,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <TrialBanner {...trial} />
         {viewing ? null : <TrialPopup {...trial} />}
         {viewing ? null : <AnnouncementPopup announcement={announcements.popup} />}
+        {viewing ? null : <SectionTour createdAt={user.createdAt.toISOString()} />}
         <div className="border-b px-2 md:hidden">
           <DashboardNav horizontal />
         </div>

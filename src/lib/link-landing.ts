@@ -735,8 +735,8 @@ export function landingHtml({
   // "Made with" sits right under the content; Report · Privacy stay at the very bottom.
   const madeWith = showBadge
     ? preview
-      ? `<span class="lp-mark">Made with ${esc(brand.name)}</span>`
-      : `<a class="lp-mark" href="https://${brand.domain}" target="_blank" rel="noopener">Made with ${esc(brand.name)}</a>`
+      ? `<span class="lp-mark">Made with ${esc(brand.name)}.me</span>`
+      : `<a class="lp-mark" href="https://${brand.domain}" target="_blank" rel="noopener">Made with ${esc(brand.name)}.me</a>`
     : "";
   const footer =
     `<div class="lp-foot">` +
