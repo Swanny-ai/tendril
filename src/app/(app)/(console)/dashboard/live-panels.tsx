@@ -136,7 +136,7 @@ export function LivePanels({ initial, geo, map, countries }: { initial: LiveStat
         </CardHeader>
         <CardContent className="flex min-h-0 flex-1 flex-col">
           {data.recent.length ? (
-            <ul className="min-h-0 flex-1 divide-y overflow-y-auto" aria-live="polite" aria-label="Recent visitors" tabIndex={0} data-testid="live-feed">
+            <ul className="no-scrollbar min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain pb-6 [mask-image:linear-gradient(to_bottom,#000_calc(100%-2.5rem),transparent)]" aria-live="polite" aria-label="Recent visitors" tabIndex={0} data-testid="live-feed">
               {data.recent.map((v) => {
                 const fresh = Date.parse(data.now) - Date.parse(v.ts) < 60_000;
                 const note = feedView === "notes" ? noteOf(v) : null;
