@@ -34,7 +34,7 @@ test("date range and time zone controls update the view", async ({ page }) => {
   await page.getByRole("combobox", { name: "Date range" }).click();
   await page.getByRole("option", { name: "Last 7 days" }).click();
   await expect(page).toHaveURL(/range=7d/);
-  await expect(page.getByText("Views per day")).toBeVisible();
+  await expect(page.getByText("Views, clicks and reached per day")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Time zone" }).click();
   await page.getByRole("option", { name: /^UTC$/ }).click();
@@ -58,18 +58,34 @@ test("export downloads a CSV of the current view", async ({ page }) => {
   expect(file.suggestedFilename()).toMatch(/^viewlink-dashboard-24h-\d{4}-\d{2}-\d{2}\.csv$/);
   const csv = await readFile(await file.path(), "utf8");
   expect(csv).toContain('"Total views"');
-  expect(csv).toContain('"/l/demo-vip"');
+  expect(csv).toContain('"/demo-vip"');
 });
 
 test("a smart-link visit shows up in the live feed", async ({ page }) => {
-  const res = await page.request.get("/l/demo-shop", { maxRedirects: 0, headers: { "user-agent": CHROME_UA } });
+  const res = await page.request.get("/l/demo-vip", { maxRedirects: 0, headers: { "user-agent": CHROME_UA } });
   expect(res.status()).toBe(302);
   await expect
     .poll(async () => {
       const live = await (await page.request.get("/api/dashboard/live")).json();
       return live.recent[0]?.path;
     })
-    .toBe("/l/demo-shop");
+    .toBe("/demo-vip");
+});
+
+test("the live feed can name links by address or by note, and remembers the choice", async ({ page }) => {
+  await page.request.get("/l/demo-vip", { headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1" } });
+  await page.reload();
+  const feed = page.getByTestId("live-feed");
+  await expect(feed.getByText(/\/demo-vip$/).first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Notes", exact: true }).click();
+  await expect(feed.getByText("VIP page (Instagram bio)").first()).toBeVisible();
+  await expect(feed.getByText(/\/demo-vip$/)).toHaveCount(0);
+
+  await page.reload();
+  await expect(feed.getByText("VIP page (Instagram bio)").first()).toBeVisible();
+  await page.getByRole("button", { name: "Links", exact: true }).click();
+  await expect(feed.getByText(/\/demo-vip$/).first()).toBeVisible();
 });
 
 test("the live API requires sign-in", async ({ browser }) => {

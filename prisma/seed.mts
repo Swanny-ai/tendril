@@ -21,6 +21,9 @@ async function main() {
       email: DEMO_EMAIL,
       name: "Demo Creator",
       emailVerified: new Date(),
+      // An established account: past onboarding and the new-account tours.
+      createdAt: new Date(Date.now() - 60 * 86_400_000),
+      onboardedAt: new Date(),
       passwordHash: await bcrypt.hash(DEMO_PASSWORD, 12),
       pages: {
         create: {

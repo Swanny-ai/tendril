@@ -1,15 +1,48 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { Link2, Monitor, Radio, Smartphone, Tablet, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Link2, Monitor, Radio, Smartphone, StickyNote, Tablet, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CountryFlag } from "@/components/country-flag";
 import type { LiveStats } from "@/lib/analytics/global";
 import { cn } from "@/lib/utils";
 
 const POLL_MS = 5_000;
 
+/** What each visit in the feed names: the link's address, or the note its owner gave it. Remembered in this browser. */
+type FeedView = "links" | "notes";
+const FEED_VIEW_KEY = "viewlink:live-feed-view";
+const feedViewListeners = new Set<() => void>();
+let feedViewNow: FeedView | null = null;
+
+function readFeedView(): FeedView {
+  if (feedViewNow) return feedViewNow;
+  try {
+    feedViewNow = localStorage.getItem(FEED_VIEW_KEY) === "notes" ? "notes" : "links";
+  } catch {
+    feedViewNow = "links";
+  }
+  return feedViewNow;
+}
+
+function saveFeedView(view: FeedView) {
+  feedViewNow = view;
+  try {
+    localStorage.setItem(FEED_VIEW_KEY, view);
+  } catch {
+    // Storage is blocked: the choice still holds until the page is reloaded.
+  }
+  feedViewListeners.forEach((l) => l());
+}
+
+function subscribeFeedView(listener: () => void) {
+  feedViewListeners.add(listener);
+  return () => void feedViewListeners.delete(listener);
+}
+
+/** The visit's note, or null when the link has none (its label is then just its slug). */
+const noteOf = (v: LiveStats["recent"][number]) => (v.label && v.path !== `/${v.label}` ? v.label : null);
 
 function ago(ts: string, now: string) {
   const s = Math.max(0, Math.round((Date.parse(now) - Date.parse(ts)) / 1000));
@@ -62,6 +95,7 @@ function useLive(initial: LiveStats) {
  */
 export function LivePanels({ initial, geo, map, countries }: { initial: LiveStats; geo: boolean; map: ReactNode; countries: ReactNode }) {
   const { data, online } = useLive(initial);
+  const feedView = useSyncExternalStore(subscribeFeedView, readFeedView, () => "links" as const);
   const max = Math.max(1, ...data.perMinute.map((m) => m.views));
   const change = data.previousUsers ? (data.users - data.previousUsers) / data.previousUsers : null;
 
@@ -81,25 +115,45 @@ export function LivePanels({ initial, geo, map, countries }: { initial: LiveStat
             </span>
           </CardTitle>
           <CardDescription>Showing the last {data.recent.length || 10} visitors</CardDescription>
+          <CardAction>
+            <div role="group" aria-label="Show in the feed" className="flex rounded-lg bg-muted p-0.5 text-xs font-medium">
+              {(["links", "notes"] as const).map((view) => (
+                <button
+                  key={view}
+                  type="button"
+                  aria-pressed={feedView === view}
+                  onClick={() => saveFeedView(view)}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                    feedView === view ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {view === "links" ? "Links" : "Notes"}
+                </button>
+              ))}
+            </div>
+          </CardAction>
         </CardHeader>
         <CardContent className="flex min-h-0 flex-1 flex-col">
           {data.recent.length ? (
             <ul className="min-h-0 flex-1 divide-y overflow-y-auto" aria-live="polite" aria-label="Recent visitors" tabIndex={0} data-testid="live-feed">
               {data.recent.map((v) => {
                 const fresh = Date.parse(data.now) - Date.parse(v.ts) < 60_000;
+                const note = feedView === "notes" ? noteOf(v) : null;
+                const NameIcon = note ? StickyNote : Link2;
                 return (
                   <li key={v.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                     <span className="flex min-w-0 items-center gap-2.5">
                       <CountryFlag code={v.country} size="lg" />
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{v.countryName ? `Visitor from ${v.countryName}` : "New visitor"}</span>
-                        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" title={v.label}>
+                        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" title={note ? v.url : v.label}>
                           <DeviceIcon device={v.device} />
                           <span className="shrink-0">{deviceName(v.device)}</span>
-                          {v.url ? (
+                          {note || v.url ? (
                             <>
-                              <Link2 className="ml-1 size-3.5 shrink-0" aria-hidden />
-                              <span className="truncate">{v.url}</span>
+                              <NameIcon className="ml-1 size-3.5 shrink-0" aria-hidden />
+                              <span className="truncate">{note ?? v.url}</span>
                             </>
                           ) : null}
                         </span>
