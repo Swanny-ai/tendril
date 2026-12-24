@@ -35,6 +35,9 @@ async function newCreatorWithLink(page: Page, warning = false) {
   return { name, slug };
 }
 
+// A deep link's 18+ "Yes" goes through its short hop: <app>/go/<link id>.
+const HOP = /^https?:\/\/[^/]+\/go\/[a-z0-9]+$/;
+
 test("smart links: in-app visitors get the open-in-browser step, others go straight through", async ({ page, browser }) => {
   const { name, slug } = await newCreatorWithLink(page);
 
@@ -111,16 +114,17 @@ test("18+ links: the warning shows inside Instagram and confirming opens the def
   const inApp = await page.request.get(`/l/${slug}`, { maxRedirects: 0, headers: { "user-agent": IG_IOS } });
   expect(inApp.headers()["location"]).toBe(`/l/${slug}/warning`);
 
-  // iPhone in Instagram: "I'm 18+" points at Safari, landing on the destination via ok=1.
+  // iPhone in Instagram: "I'm 18+" points at Safari, landing on the destination via the link's short hop (/go/<id>).
   const ios = await browser.newContext({ userAgent: IG_IOS, viewport: { width: 390, height: 844 } });
   const iosPage = await ios.newPage();
   await iosPage.goto(`/l/${slug}/warning`);
   const confirm = iosPage.getByRole("link", { name: /18 or older|I'm 18+/i });
   const safariHref = (await confirm.getAttribute("href")) ?? "";
-  expect(extTarget(safariHref).endsWith(`/l/${slug}?ok=1&ib=1`)).toBe(true); // Instagram's own "open in browser" link
+  expect(extTarget(safariHref)).toMatch(HOP); // Instagram's own "open in browser" link
+  const hop = new URL(extTarget(safariHref)).pathname;
   await confirm.click();
   await expect(iosPage.getByRole("dialog", { name: "Open in your browser" })).toBeVisible(); // test browser can't open Safari
-  await expect(iosPage.getByRole("link", { name: "Continue here instead" })).toHaveAttribute("href", `/l/${slug}?ok=1&ib=1`);
+  await expect(iosPage.getByRole("link", { name: "Continue here instead" })).toHaveAttribute("href", HOP);
   await ios.close();
 
   // Android in Instagram: an intent link to the default browser.
@@ -129,16 +133,16 @@ test("18+ links: the warning shows inside Instagram and confirming opens the def
   await androidPage.goto(`/l/${slug}/warning`);
   const intent = (await androidPage.getByRole("link", { name: /18 or older|I'm 18+/i }).getAttribute("href")) ?? "";
   expect(intent.startsWith("intent://")).toBe(true);
-  expect(intent).toContain(`/l/${slug}?ok=1&ib=1#Intent;`);
+  expect(intent).toContain(`${hop}#Intent;`);
   await android.close();
 
   // In Safari itself the button is a normal link, and it lands on the destination.
   const safari = await browser.newContext({ userAgent: PHONE_SAFARI });
   const safariPage = await safari.newPage();
   await safariPage.goto(`/l/${slug}/warning`);
-  await expect(safariPage.getByRole("link", { name: /18 or older|I'm 18+/i })).toHaveAttribute("href", `/l/${slug}?ok=1`);
+  await expect(safariPage.getByRole("link", { name: /18 or older|I'm 18+/i })).toHaveAttribute("href", HOP);
   await safari.close();
-  const landed = await page.request.get(`/l/${slug}?ok=1&ib=1`, { maxRedirects: 0, headers: { "user-agent": PHONE_SAFARI } });
+  const landed = await page.request.get(hop, { maxRedirects: 0, headers: { "user-agent": PHONE_SAFARI } });
   expect(landed.headers()["location"]).toBe("https://example.com/shop");
 });
 
@@ -182,6 +186,6 @@ test("Facebook on iPhone: an 18+ deep link's confirm button opens Safari", async
   await visitor.goto(`/l/${slug}/warning`);
   const confirm = visitor.getByRole("link", { name: /18 or older|I'm 18\+/i });
   // Facebook gets the Safari hand-off; if it's ignored, the "Didn't open?" sheet offers press-and-hold.
-  expect(await confirm.getAttribute("href")).toMatch(new RegExp(`^x-safari-https?://[^/]+/l/${slug}\\?ok=1&ib=1$`));
+  expect(await confirm.getAttribute("href")).toMatch(/^x-safari-https?:\/\/[^/]+\/go\/[a-z0-9]+$/);
   await ctx.close();
 });

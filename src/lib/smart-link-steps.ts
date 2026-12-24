@@ -53,9 +53,10 @@ export function warningStep(h: Headers, link: SmartLink, slug: string, entry: bo
   const base = publicLinkBase(h, slug, appHost);
   const leave = base === "/" || base === `/l/${slug}` ? `/l/${slug}/left` : `${base}/left`;
   // Inside Instagram/TikTok/...: confirming opens the destination in the default browser.
-  const origin = isAppHost(h.get("host"), appHost) ? appUrl : `https://${hostOf(h)}`;
   const ua = h.get("user-agent") ?? "";
-  const escapeTarget = `${origin}${base}?ok=1&ib=1`;
+  // "Yes" goes through the link's short hop (viewlink.me/go/<id>), then on to the destination.
+  const hop = `${appUrl}/go/${link.id}`;
+  const escapeTarget = hop;
   const deepLink = link.openInBrowser ? inAppDeepLink(ua, escapeTarget, h.get("referer")) : null;
 
   let destinationHost = "";
@@ -78,10 +79,10 @@ export function warningStep(h: Headers, link: SmartLink, slug: string, entry: bo
       leave: copy.leave,
       destinationLabel: copy.destination,
       destinationHost,
-      continueHref: deepLink ?? `${base}?ok=1`,
+      continueHref: deepLink ?? hop,
       leaveHref: leave,
       showBadge: link.showBadge,
-      escape: link.openInBrowser ? { target: escapeTarget, stay: `${base}?ok=1&ib=1` } : null,
+      escape: link.openInBrowser ? { target: hop, stay: hop } : null,
     }),
   );
 }

@@ -237,9 +237,11 @@ test("custom domains: add, see DNS steps, use on a link, and serve links on that
   const warnedPage = await page.request.get(`/${warned}`, { maxRedirects: 0, headers: { host } });
   expect(warnedPage.status()).toBe(200);
   const html = await warnedPage.text();
-  expect(html).toContain(`href="/${warned}?ok=1"`);
+  // Its "Yes" goes through the link's short hop on the ViewLink domain (/go/<id>).
+  const hop = html.match(/href="https?:\/\/[^/"]+(\/go\/[a-z0-9]+)"/)?.[1];
+  expect(hop).toBeTruthy();
   expect(html).not.toContain(`/l/${warned}/warning`);
-  const confirmed = await page.request.get(`/${warned}?ok=1`, { maxRedirects: 0, headers: { host } });
+  const confirmed = await page.request.get(hop!, { maxRedirects: 0 });
   expect(confirmed.status()).toBe(302);
   expect(confirmed.headers()["location"]).toBe("https://example.com/warned");
 
